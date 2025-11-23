@@ -27,4 +27,5 @@ urlpatterns = [
     path('accounts/microsoft/login/', views.microsoft_login, name='microsoft_login'),
     path('accounts/apple/login/', views.apple_login, name='apple_login'),
     path('users/', include('users.urls')),
+    path('chat/', include('chat.urls')),
 ]

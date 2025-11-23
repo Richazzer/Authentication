@@ -1,68 +1,31 @@
 {% extends 'base.html' %}
 
-{% block title %}Send Verification Email - Superauth{% endblock %}
-
-{% block extra_css %}
-<style>
-    .verify-container {
-        max-width: 450px;
-    }
-    .info-box {
-        background: #e3f2fd;
-        border-left: 4px solid #667eea;
-        padding: 1rem;
-        border-radius: 6px;
-        margin-bottom: 1.5rem;
-        color: #1565c0;
-    }
-    .btn-send {
-        width: 100%;
-        padding: 0.75rem;
-        background: #667eea;
-        color: white;
-        border: none;
-        border-radius: 6px;
-        font-size: 1rem;
-        cursor: pointer;
-        font-weight: 500;
-        transition: background 0.3s;
-    }
-    .btn-send:hover {
-        background: #5568d3;
-    }
-    .back-link {
-        text-align: center;
-        margin-top: 1rem;
-    }
-    .back-link a {
-        color: #667eea;
-        text-decoration: none;
-        font-weight: 500;
-    }
-</style>
-{% endblock %}
+{% block title %}Request Verification - Superauth{% endblock %}
 
 {% block content %}
-<div class="container verify-container">
-    <h1>Verify Email Address</h1>
+<div class="container" style="max-width: 500px;">
+    <div class="card">
+        <h1 style="text-align: center; margin-bottom: 2rem;">Verify Your Email</h1>
 
-    <div class="info-box">
-        <strong>ℹ️ Info:</strong> We will send a 6-digit OTP to your email address for verification.
-    </div>
+        <p style="text-align: center; margin-bottom: 2rem;">
+            Enter your email address to receive a verification code.
+        </p>
 
-    <form method="post">
-        {% csrf_token %}
-        
-        <div class="form-group">
-            <label for="email">Email Address:</label>
-            <input type="email" id="email" name="email" required placeholder="Enter your email address">
+        <form method="post">
+            {% csrf_token %}
+
+            <div class="form-group">
+                <label for="email">Email Address</label>
+                <input type="email" id="email" name="email" required placeholder="you@example.com"
+                    value="{{ user.email }}">
+            </div>
+
+            <button type="submit" class="btn btn-primary" style="width: 100%;">Send Verification Code</button>
+        </form>
+
+        <div style="text-align: center; margin-top: 1.5rem;">
+            <a href="{% url 'users:profile' %}" style="color: var(--accent); text-decoration: none;">Back to Profile</a>
         </div>
-
-        <button type="submit" class="btn-send">Send OTP to Email</button>
-    </form>
-
-    <div class="back-link">
-        <a href="{% url 'users:profile' %}">Back to Profile</a>
     </div>
 </div>
 {% endblock %}

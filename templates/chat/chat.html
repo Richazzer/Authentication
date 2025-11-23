@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Superauth Chat - AI Assistant</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        'sans': ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+</head>
+
+<body class="h-full bg-gray-900 text-gray-100 font-sans antialiased">
+    <div class="flex h-screen overflow-hidden">
+        <!-- Sidebar -->
+        <div class="hidden md:flex md:w-64 md:flex-col bg-gray-900 border-r border-gray-700">
+            <!-- Sidebar Header -->
+            <div class="flex items-center justify-between p-4 border-b border-gray-700">
+                <button onclick="createNewChat()"
+                    class="flex items-center justify-center w-full px-4 py-2.5 text-sm font-medium text-white bg-gray-800 rounded-lg hover:bg-gray-700 transition border border-gray-600">
+                    <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
+                    </svg>
+                    New chat
+                </button>
+            </div>
+
+            <!-- Chat History -->
+            <div class="flex-1 overflow-y-auto px-2 py-4 space-y-1">
+                <div class="text-xs font-semibold text-gray-400 px-3 mb-2">Today</div>
+                {% for session in sessions %}
+                <a href="/chat/?session={{ session.id }}"
+                    class="block w-full text-left px-3 py-2.5 text-sm rounded-lg transition {% if session.id == current_session.id %}bg-gray-800 text-white{% else %}text-gray-300 hover:bg-gray-800{% endif %} group relative">
+                    <div class="flex items-center justify-between">
+                        <span class="truncate flex-1">{{ session.title|truncatechars:30 }}</span>
+                        {% if session.id == current_session.id %}
+                        <svg class="w-4 h-4 opacity-0 group-hover:opacity-100 transition" fill="none"
+                            stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16">
+                            </path>
+                        </svg>
+                        {% endif %}
+                    </div>
+                </a>
+                {% endfor %}
+            </div>
+
+            <!-- User Profile -->
+            <div class="p-4 border-t border-gray-700">
+                <a href="/users/profile/" class="flex items-center p-2 text-sm rounded-lg hover:bg-gray-800 transition">
+                    <div
+                        class="w-8 h-8 rounded-full bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center font-semibold text-white mr-3">
+                        {{ user.username.0|upper }}
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <div class="font-medium text-white truncate">{{ user.username }}</div>
+                        <div class="text-xs text-gray-400 truncate">{{ user.email }}</div>
+                    </div>
+                </a>
+            </div>
+        </div>
+
+        <!-- Main Chat Area -->
+        <div class="flex-1 flex flex-col bg-gray-800">
+            <!-- Chat Header -->
+            <div
+                class="flex items-center justify-between px-6 py-4 border-b border-gray-700 bg-gray-900/50 backdrop-blur">
+                <div class="flex items-center space-x-3">
+                    <div
+                        class="w-8 h-8 rounded-lg bg-gradient-to-br from-emerald-400 to-cyan-600 flex items-center justify-center">
+                        <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                        </svg>
+                    </div>
+                    <span class="font-semibold text-white">ChatGPT 4.0</span>
+                </div>
+            </div>
+
+            <!-- Messages Container -->
+            <div id="messagesContainer" class="flex-1 overflow-y-auto">
+                {% if messages %}
+                {% for message in messages %}
+                <div
+                    class="{% if message.is_from_user %}bg-gray-800{% else %}bg-gray-750{% endif %} border-b border-gray-700">
+                    <div class="max-w-3xl mx-auto px-6 py-6">
+                        <div class="flex space-x-4">
+                            <!-- Avatar -->
+                            <div class="flex-shrink-0">
+                                {% if message.is_from_user %}
+                                <div
+                                    class="w-8 h-8 rounded-sm bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center font-semibold text-white text-sm">
+                                    {{ user.username.0|upper }}
+                                </div>
+                                {% else %}
+                                <div
+                                    class="w-8 h-8 rounded-sm bg-gradient-to-br from-emerald-400 to-cyan-600 flex items-center justify-center">
+                                    <svg class="w-5 h-5 text-white" fill="currentColor" viewBox="0 0 24 24">
+                                        <path d="M12 2L2 7v10c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V7l-10-5z" />
+                                    </svg>
+                                </div>
+                                {% endif %}
+                            </div>
+
+                            <!-- Message Content -->
+                            <div class="flex-1 space-y-2">
+                                <div
+                                    class="font-semibold text-sm {% if message.is_from_user %}text-gray-100{% else %}text-emerald-400{% endif %}">
+                                    {% if message.is_from_user %}You{% else %}Assistant{% endif %}
+                                </div>
+                                <div class="text-gray-100 leading-relaxed whitespace-pre-wrap">{{ message.content }}
+                                </div>
+                                <div class="text-xs text-gray-500">{{ message.created_at|date:"g:i A" }}</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+                {% else %}
+                <div class="flex items-center justify-center h-full">
+                    <div class="text-center px-4">
+                        <div
+                            class="w-16 h-16 mx-auto mb-6 rounded-2xl bg-gradient-to-br from-emerald-400 to-cyan-600 flex items-center justify-center">
+                            <svg class="w-10 h-10 text-white" fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M12 2L2 7v10c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V7l-10-5z" />
+                            </svg>
+                        </div>
+                        <h1
+                            class="text-4xl font-bold mb-4 bg-gradient-to-r from-blue-400 via-purple-500 to-pink-500 bg-clip-text text-transparent">
+                            How can I help you today?
+                        </h1>
+                        <p class="text-gray-400 max-w-md mx-auto">
+                            I'm your AI assistant. Ask me anything and I'll do my best to help!
+                        </p>
+                    </div>
+                </div>
+                {% endif %}
+
+                <!-- Typing Indicator -->
+                <div id="typingIndicator" class="hidden bg-gray-750 border-b border-gray-700">
+                    <div class="max-w-3xl mx-auto px-6 py-6">
+                        <div class="flex space-x-4">
+                            <div
+                                class="w-8 h-8 rounded-sm bg-gradient-to-br from-emerald-400 to-cyan-600 flex items-center justify-center">
+                                <svg class="w-5 h-5 text-white" fill="currentColor" viewBox="0 0 24 24">
+                                    <path d="M12 2L2 7v10c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V7l-10-5z" />
+                                </svg>
+                            </div>
+                            <div class="flex items-center space-x-2">
+                                <div class="w-2 h-2 bg-gray-400 rounded-full animate-bounce"></div>
+                                <div class="w-2 h-2 bg-gray-400 rounded-full animate-bounce"
+                                    style="animation-delay: 0.1s"></div>
+                                <div class="w-2 h-2 bg-gray-400 rounded-full animate-bounce"
+                                    style="animation-delay: 0.2s"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Input Area -->
+            <div class="border-t border-gray-700 bg-gray-900/50 backdrop-blur p-4">
+                <div class="max-w-3xl mx-auto">
+                    <div
+                        class="relative flex items-end bg-gray-700 rounded-2xl shadow-lg border border-gray-600 focus-within:border-blue-500 transition">
+                        <textarea id="messageInput" placeholder="Send a message..." rows="1"
+                            class="flex-1 bg-transparent text-white placeholder-gray-400 px-4 py-3 focus:outline-none resize-none max-h-32 scrollbar-thin scrollbar-thumb-gray-600"
+                            onkeydown="handleKeyDown(event)" oninput="autoResize(this)"></textarea>
+                        <button id="sendBtn" onclick="sendMessage()"
+                            class="m-1.5 p-2 rounded-lg bg-white text-gray-900 hover:bg-gray-100 disabled:opacity-50 disabled:cursor-not-allowed transition">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"></path>
+                            </svg>
+                        </button>
+                    </div>
+                    <p class="text-xs text-gray-500 text-center mt-3">
+                        ChatGPT can make mistakes. Consider checking important information.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const sessionId = { current_sessionid };
+        const csrfToken = '{{ csrf_token }}';
+
+        function autoResize(textarea) {
+            textarea.style.height = 'auto';
+            textarea.style.height = Math.min(textarea.scrollHeight, 128) + 'px';
+        }
+
+        function handleKeyDown(event) {
+            if (event.key === 'Enter' && !event.shiftKey) {
+                event.preventDefault();
+                sendMessage();
+            }
+        }
+
+        async function sendMessage() {
+            const input = document.getElementById('messageInput');
+            const message = input.value.trim();
+
+            if (!message) return;
+
+            const sendBtn = document.getElementById('sendBtn');
+            sendBtn.disabled = true;
+
+            // Add user message to UI
+            addMessageToUI(message, true);
+            input.value = '';
+            input.style.height = 'auto';
+
+            // Show typing indicator
+            document.getElementById('typingIndicator').classList.remove('hidden');
+            scrollToBottom();
+
+            try {
+                const response = await fetch('/chat/send/', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': csrfToken
+                    },
+                    body: JSON.stringify({
+                        session_id: sessionId,
+                        message: message
+                    })
+                });
+
+                const data = await response.json();
+
+                document.getElementById('typingIndicator').classList.add('hidden');
+
+                if (data.success) {
+                    addMessageToUI(data.ai_message.content, false);
+
+                    // Reload if first message to update title
+                    const messageCount = document.querySelectorAll('[data-message]').length;
+                    if (messageCount <= 2) {
+                        setTimeout(() => location.reload(), 500);
+                    }
+                } else {
+                    alert('Error: ' + (data.error || 'Failed to send message'));
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                alert('Failed to send message. Please try again.');
+                document.getElementById('typingIndicator').classList.add('hidden');
+            }
+
+            sendBtn.disabled = false;
+        }
+
+        function addMessageToUI(content, isUser) {
+            const container = document.getElementById('messagesContainer');
+            const emptyState = container.querySelector('.flex.items-center.justify-center');
+            if (emptyState) {
+                emptyState.remove();
+            }
+
+            const messageDiv = document.createElement('div');
+            messageDiv.setAttribute('data-message', 'true');
+            messageDiv.className = isUser ? 'bg-gray-800 border-b border-gray-700' : 'bg-gray-750 border-b border-gray-700';
+            messageDiv.innerHTML = `
+                <div class="max-w-3xl mx-auto px-6 py-6">
+                    <div class="flex space-x-4">
+                        <div class="flex-shrink-0">
+                            ${isUser ? `
+                                <div class="w-8 h-8 rounded-sm bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center font-semibold text-white text-sm">
+                                    {{ user.username.0|upper }}
+                                </div>
+                            ` : `
+                                <div class="w-8 h-8 rounded-sm bg-gradient-to-br from-emerald-400 to-cyan-600 flex items-center justify-center">
+                                    <svg class="w-5 h-5 text-white" fill="currentColor" viewBox="0 0 24 24">
+                                        <path d="M12 2L2 7v10c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V7l-10-5z"/>
+                                    </svg>
+                                </div>
+                            `}
+                        </div>
+                        <div class="flex-1 space-y-2">
+                            <div class="font-semibold text-sm ${isUser ? 'text-gray-100' : 'text-emerald-400'}">
+                                ${isUser ? 'You' : 'Assistant'}
+                            </div>
+                            <div class="text-gray-100 leading-relaxed whitespace-pre-wrap">${content}</div>
+                            <div class="text-xs text-gray-500">Just now</div>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            container.insertBefore(messageDiv, document.getElementById('typingIndicator'));
+            scrollToBottom();
+        }
+
+        function scrollToBottom() {
+            const container = document.getElementById('messagesContainer');
+            container.scrollTop = container.scrollHeight;
+        }
+
+        async function createNewChat() {
+            try {
+                const response = await fetch('/chat/new/', {
+                    method: 'POST',
+                    headers: {
+                        'X-CSRFToken': csrfToken
+                    }
+                });
+
+                const data = await response.json();
+                if (data.success) {
+                    window.location.href = data.redirect_url;
+                }
+            } catch (error) {
+                console.error('Error creating new chat:', error);
+            }
+        }
+
+        // Auto-scroll on load
+        window.addEventListener('load', scrollToBottom);
+
+        // Initialize dark mode
+        document.documentElement.classList.add('dark');
+    </script>
+</body>
+
+</html>

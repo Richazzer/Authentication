@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard - Superauth{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="card">
+        <h1 style="margin-bottom: 1rem;">Dashboard</h1>
+        <p>Welcome to your dashboard, {{ user.username }}!</p>
+
+        <div
+            style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1.5rem; margin-top: 2rem;">
+            <div
+                style="background: var(--bg-tertiary); padding: 1.5rem; border-radius: 16px; border: 1px solid var(--border);">
+                <h3 style="margin-bottom: 0.5rem;">Profile</h3>
+                <p style="font-size: 0.9rem; margin-bottom: 1rem;">Manage your personal information and security
+                    settings.</p>
+                <a href="{% url 'users:profile' %}" class="btn btn-secondary"
+                    style="width: 100%; text-align: center;">Go to Profile</a>
+            </div>
+
+            <div
+                style="background: var(--bg-tertiary); padding: 1.5rem; border-radius: 16px; border: 1px solid var(--border);">
+                <h3 style="margin-bottom: 0.5rem;">Messages</h3>
+                <p style="font-size: 0.9rem; margin-bottom: 1rem;">Check your secure messages and start new
+                    conversations.</p>
+                <button class="btn btn-primary" style="width: 100%;">Start Chatting</button>
+            </div>
+
+            <div
+                style="background: var(--bg-tertiary); padding: 1.5rem; border-radius: 16px; border: 1px solid var(--border);">
+                <h3 style="margin-bottom: 0.5rem;">Settings</h3>
+                <p style="font-size: 0.9rem; margin-bottom: 1rem;">Configure your application preferences and
+                    notifications.</p>
+                <button class="btn btn-secondary" style="width: 100%;">Settings</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
