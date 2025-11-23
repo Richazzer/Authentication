@@ -148,3 +148,12 @@ CSRF_TRUSTED_ORIGINS = [
     'http://localhost',
 ]
 
+# Session and Security settings
+# SESSION_COOKIE_SECURE = False
+# CSRF_COOKIE_SECURE = False
+# CSRF_COOKIE_HTTPONLY = False
+# SESSION_COOKIE_HTTPONLY = True
+# CSRF_USE_SESSIONS = False
+# CSRF_COOKIE_SAMESITE = 'Lax'
+# SESSION_COOKIE_SAMESITE = 'Lax'
+
