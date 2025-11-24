@@ -1,0 +1,65 @@
+{% extends 'base.html' %}
+
+{% block title %}Edit Profile - Superauth{% endblock %}
+
+{% block extra_css %}
+<style>
+    .edit-container {
+        max-width: 500px;
+    }
+    textarea {
+        resize: vertical;
+        min-height: 100px;
+    }
+    .btn-save {
+        width: 100%;
+        padding: 0.75rem;
+        background: #667eea;
+        color: white;
+        border: none;
+        border-radius: 6px;
+        font-size: 1rem;
+        cursor: pointer;
+        font-weight: 500;
+        transition: background 0.3s;
+    }
+    .btn-save:hover {
+        background: #5568d3;
+    }
+    .back-link {
+        text-align: center;
+        margin-top: 1rem;
+    }
+    .back-link a {
+        color: #667eea;
+        text-decoration: none;
+        font-weight: 500;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container edit-container">
+    <h1>Edit Profile</h1>
+
+    <form method="post">
+        {% csrf_token %}
+        
+        <div class="form-group">
+            <label for="phone">Phone Number:</label>
+            <input type="text" id="phone" name="phone_number" value="{{ profile.phone_number|default:'' }}">
+        </div>
+
+        <div class="form-group">
+            <label for="bio">Bio:</label>
+            <textarea id="bio" name="bio">{{ profile.bio|default:'' }}</textarea>
+        </div>
+
+        <button type="submit" class="btn-save">Save Changes</button>
+    </form>
+
+    <div class="back-link">
+        <a href="{% url 'users:profile' %}">Back to Profile</a>
+    </div>
+</div>
+{% endblock %}
